@@ -120,7 +120,7 @@ zephyr_udc0: &usbd {
         spi-max-frequency = <4000000>;
 
         /* WS2812 */
-        chain-length = <21>; /* one per key */
+        chain-length = <7>; /* each address lights a group of three keys */
         spi-one-frame = <0x70>;
         spi-zero-frame = <0x40>;
 

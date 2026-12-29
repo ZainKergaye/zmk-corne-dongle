@@ -66,7 +66,9 @@ is held, rotation controls volume and its press mutes audio.
 
 ## Lighting
 
-Each half has one RGB LED per key. Hold the Number layer and press:
+Every key has an RGB LED, but they are wired in groups of three: each half has
+seven groups, and the keys in a group always show the same color. Hold the
+Number layer and press:
 
 | Key | Action |
 | --- | --- |
@@ -76,19 +78,22 @@ Each half has one RGB LED per key. Hold the Number layer and press:
 | , / . | Brighter / dimmer |
 | C | Shift the colors |
 
-The effects, in order: reactive (blue, keys flare orange as you type), gradient
-(aqua to purple), starlight, solid, breathe, spectrum, and swirl.
+While a layer is active, both halves show its color: Number is blue, Symbol is
+pink, and Fn is green. The QWERTY layer has no color by default.
 
-While a layer is active, both halves show its color instead: Number is orange,
-Symbol is pink, and Fn is green.
+To light QWERTY too, pick another effect with B. In order: layers only (the
+default), reactive (orange, key groups flare blue as you type), gradient (aqua
+to purple), starlight, solid, breathe, spectrum, and swirl.
 
-**Calibrate once after flashing.** The firmware does not know which LED sits
-under which key, so until then every key press flares the whole half. Open an
-empty text document, then hold the Symbol layer and press C. One LED lights up
-on each half; press the key it is under and the next one lights up. If you see
-no light, wait 10 seconds and it moves on. The result is saved on each half.
+**Calibrate once to use the reactive or gradient effect.** The firmware does not know which keys belong
+to which group, so until then every key press flares the whole half. Open an
+empty text document, then hold the Symbol layer and press C. One group lights up
+on each half; press its three keys, in any order, and the next group lights up.
+After 10 seconds without a key press it moves on by itself. The result is saved
+on each half.
 
-The LEDs turn off after 30 seconds without typing. `CONFIG_CORNE_RGB_MAX_MA` in
+The lights start at 10% brightness, the lowest step. They turn off after 30
+seconds without typing. `CONFIG_CORNE_RGB_MAX_MA` in
 the two `peripheral` `.conf` files limits their current: raise it for more
 brightness, lower it for more battery life. Colors are at the top of
 `corne_rgb_effects.c`.

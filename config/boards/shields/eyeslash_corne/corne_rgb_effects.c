@@ -7,24 +7,24 @@
 
 /*
  * Palette for bright rooms: fully saturated, since pale colors wash out in
- * daylight. Ambient effects stay between aqua and purple so that the warm
- * layer colors and key flares always stand out.
+ * daylight. Reactive is orange with blue key flares; gradient and starlight stay
+ * between aqua and purple.
  */
 #define HUE_AMBIENT_FROM 165
 #define HUE_AMBIENT_SPAN 125
-#define HUE_REACTIVE_BASE 205
-#define HUE_REACTIVE_FLARE 25
+#define HUE_REACTIVE_BASE 25
+#define HUE_REACTIVE_FLARE 205
 #define REACTIVE_BASE_LEVEL 110
 
 static const uint16_t star_hues[] = {170, 205, 285};
 
-/* Layers 1, 2, 3, ...: orange, pink, green, red. Layer 0 shows the effect. */
-static const uint16_t layer_hues[] = {25, 330, 105, 0};
+/* Layers 1, 2, 3, ...: blue, pink, green, red. Layer 0 shows the effect. */
+static const uint16_t layer_hues[] = {205, 330, 105, 0};
 
 #define COUNT(a) (sizeof(a) / sizeof((a)[0]))
 
-/* Datasheet current of one WS2812-class color channel at full duty. */
-#define CHANNEL_MA 12
+/* Datasheet current of a WS2812-class color channel at full duty, for every LED on an address. */
+#define CHANNEL_MA (12 * CORNE_RGB_KEYS_PER_LED)
 
 static struct corne_rgb_color hsv(uint32_t hue, uint8_t sat, uint8_t level) {
     hue %= 360;
@@ -93,6 +93,8 @@ static struct corne_rgb_color effect_color(struct corne_rgb_frame *f, int i,
     uint32_t t = f->tick * p->speed;
 
     switch (p->effect) {
+    case CORNE_RGB_LAYERS_ONLY:
+        return (struct corne_rgb_color){0};
     case CORNE_RGB_REACTIVE:
         return blend(hsv(HUE_REACTIVE_BASE + shift, p->sat, REACTIVE_BASE_LEVEL),
                      hsv(HUE_REACTIVE_FLARE + shift, p->sat, 255), f->heat[i]);
@@ -130,10 +132,13 @@ static void limit_current(struct corne_rgb_color *out, uint16_t max_ma) {
     }
 }
 
-/* LEDs are linear but eyes are not: squaring keeps fades smooth and hues true. */
+/*
+ * LEDs are linear but eyes are not: squaring keeps fades smooth and hues true.
+ * Brightness is applied after squaring, and rounded, so that dim colors keep
+ * their weaker channel instead of shifting hue.
+ */
 static uint8_t to_duty(uint8_t level, uint8_t brt) {
-    uint32_t v = level * brt / 100;
-    return v * v / 255;
+    return ((uint32_t)level * level * brt + 12750) / 25500;
 }
 
 void corne_rgb_render(struct corne_rgb_frame *f, const struct corne_rgb_params *p, uint32_t hits,
