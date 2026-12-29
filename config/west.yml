@@ -1,36 +1,92 @@
+# Every project is pinned to a commit so CI and the Nix build (which checks a
+# fixed dependency hash) stay reproducible. The trailing comment is the branch
+# the commit came from. After changing a pin, update zephyrDepsHash in flake.nix.
 manifest:
   remotes:
     - name: cormoran
       url-base: https://github.com/cormoran
-    - name: gpeye
-      url-base: https://github.com/GPeye
-    - name: englmaxi
-      url-base: https://github.com/englmaxi
+    - name: tokyo2006
+      url-base: https://github.com/tokyo2006
   projects:
     - name: zmk
       remote: cormoran
-      revision: v0.3-branch+dya
+      revision: 6a60b90ffc776e5552dc86c19c4dc66b0e131753  # main+dya
       import: app/west.yml
+    - name: zephyr
+      remote: cormoran
+      revision: 63363d92c475ad203b35e9047cef7ecd8706a6fc  # v4.1.0+zmk-fixes+nrf-half-duplex-uart
+      import:
+        name-blocklist:
+          - ci-tools
+          - hal_altera
+          - hal_cypress
+          - hal_infineon
+          - hal_microchip
+          - hal_nxp
+          - hal_openisa
+          - hal_xtensa
+          - hal_st
+          - hal_ti
+          - loramac-node
+          - mcuboot
+          - mcumgr
+          - net-tools
+          - openthread
+          - edtt
+          - trusted-firmware-m
+          - chre
+
+    # ---- DYA Studio feature modules ----
+    # Listed without `import: true`: their only dependency is
+    # zmk-feature-custom-settings, listed here, and zmk-nix cannot load their
+    # nested manifests offline.
     - name: zmk-behavior-runtime-sensor-rotate
       remote: cormoran
-      revision: zmk-v0.3.0.0
+      revision: 8b1125ed676c1f5e14145d217984f33d0ebdcef4  # main
     - name: zmk-module-ble-management
       remote: cormoran
-      revision: zmk-v0.3.0.0
+      revision: 57738cc4fc6ba80e82a7ac57741a0339cb186cd4  # main
     - name: zmk-module-battery-history
       remote: cormoran
-      revision: main
+      revision: 307755dd2ad4d320e14de162e8e5ef018f29d929  # main
     - name: zmk-module-settings-rpc
       remote: cormoran
-      revision: zmk-v0.3.0.0
+      revision: 78f86df9e6c5edaf57bef3ccbd7f360cfdf49291  # main
     - name: zmk-module-runtime-input-processor
       remote: cormoran
-      revision: zmk-v0.3.0.0
-    - name: hammerbeam-slideshow
-      remote: gpeye
-      revision: main
+      revision: 5a4bccc5bd80b4f1270a985ade5d468701eb2058  # main
+    - name: zmk-feature-custom-settings
+      remote: cormoran
+      revision: 050c2b736e8bac74c3db14619a4c3f8f1a55d4f4  # main
+    - name: zmk-feature-runtime-macro
+      remote: cormoran
+      revision: f8a15d176b9caec3c279c637463faa9ba8056f6d  # main
+    - name: zmk-feature-runtime-combo
+      remote: cormoran
+      revision: 05eb97b1cc6f8833cb6ef7f56bd6e84f18990b96  # main
+    - name: zmk-feature-runtime-tapdance
+      remote: cormoran
+      revision: e1f0fa2c8b0d72434e2277e07e7dddb4ce071ce8  # main
+    - name: zmk-feature-device-info
+      remote: cormoran
+      revision: 8cedd2dd9f04e19ea5a17b94914dd47a09d8db11  # main
+    - name: zmk-feature-fast-keymap
+      remote: cormoran
+      revision: 21d9af3c2ad694f823ad007b361b091c1e366eee  # main
+    - name: zmk-feature-input-stream
+      remote: cormoran
+      revision: aeb015908a42a7615ccdccc7feb3a10d23132a71  # main
+    - name: zmk-feature-module-physical-layout
+      remote: cormoran
+      revision: 4f18de45dc27820725d267916b4cdacc0e0b6cf9  # main
+    - name: zmk-feature-watchdog
+      remote: cormoran
+      revision: ac442b55797c05234e0dd12f7a5718959aa35840  # main
+
+    # ---- Display ----
+    # 4.1 / LVGL 9 port of the dongle status screen (central-side OLED).
     - name: zmk-dongle-display
-      remote: englmaxi
-      revision: v0.3
+      remote: tokyo2006
+      revision: 93098bde04cbebba0a983fae3aa2e0d5c23914a8  # main
   self:
     path: config

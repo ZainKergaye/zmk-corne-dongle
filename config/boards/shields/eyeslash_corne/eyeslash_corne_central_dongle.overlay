@@ -21,6 +21,20 @@
         rows = <0>;
         events = <0>;
     };
+
+    // Draws the encoder in DYA Studio's keymap view, above its press key. Keep
+    // the order the same as the keymap sensors in eyeslash_corne.dtsi.
+    rotary_encoders_layout: rotary_encoders_layout {
+        compatible = "cormoran,physical-layout-rotary-encoders";
+        display-name = "Rotary Encoder";
+        encoders = <&left_encoder_layout>;
+    };
+    left_encoder_layout: left_encoder_layout {
+        compatible = "cormoran,physical-layout-rotary-encoder";
+        size = <100>;
+        x = <625>;
+        y = <112>;
+    };
 };
 
 &pinctrl {
@@ -48,9 +62,9 @@
 	oled: sh1106@3c {
         compatible = "sinowealth,sh1106";
         reg = <0x3c>;
-        width = <129>;
+        width = <128>;
         height = <64>;
-        segment-offset = <1>;
+        segment-offset = <2>;
         page-offset = <0>;
         display-offset = <0>;
         multiplex-ratio = <63>;
