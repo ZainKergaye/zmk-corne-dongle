@@ -91,7 +91,8 @@ on each half; press its three keys, in any order, and the next group lights up.
 After 10 seconds without a key press it moves on by itself. The result is saved
 on each half.
 
-The LEDs turn off after 30 seconds without typing. `CONFIG_CORNE_RGB_MAX_MA` in
+The lights start at 10% brightness, the lowest step. They turn off after 30
+seconds without typing. `CONFIG_CORNE_RGB_MAX_MA` in
 the two `peripheral` `.conf` files limits their current: raise it for more
 brightness, lower it for more battery life. Colors are at the top of
 `corne_rgb_effects.c`.

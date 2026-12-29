@@ -130,10 +130,13 @@ static void limit_current(struct corne_rgb_color *out, uint16_t max_ma) {
     }
 }
 
-/* LEDs are linear but eyes are not: squaring keeps fades smooth and hues true. */
+/*
+ * LEDs are linear but eyes are not: squaring keeps fades smooth and hues true.
+ * Brightness is applied after squaring, and rounded, so that dim colors keep
+ * their weaker channel instead of shifting hue.
+ */
 static uint8_t to_duty(uint8_t level, uint8_t brt) {
-    uint32_t v = level * brt / 100;
-    return v * v / 255;
+    return ((uint32_t)level * level * brt + 12750) / 25500;
 }
 
 void corne_rgb_render(struct corne_rgb_frame *f, const struct corne_rgb_params *p, uint32_t hits,

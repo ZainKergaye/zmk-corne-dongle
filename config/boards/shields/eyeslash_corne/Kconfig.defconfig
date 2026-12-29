@@ -74,6 +74,11 @@ config CORNE_RGB_HUE_START
     range 0 359
     default 25
 
+config CORNE_RGB_BRT_START
+    int "Initial brightness in percent"
+    range 10 100
+    default 10
+
 config CORNE_RGB_MAX_MA
     int "LED current budget for each half in mA"
     range 20 500

@@ -67,6 +67,15 @@ static void test_reactive(void) {
     assert(frames > CORNE_RGB_FPS / 4);
 }
 
+static void test_dim_orange_stays_orange(void) {
+    for (int brt = 10; brt <= 100; brt += 10) {
+        struct corne_rgb_params p = start(CORNE_RGB_REACTIVE);
+        p.brt = brt;
+        corne_rgb_render(&f, &p, 0, out);
+        assert(out[0].g > 0 && out[0].r > 3 * out[0].g && out[0].b == 0);
+    }
+}
+
 static void test_layer_color(void) {
     for (int e = 0; e < CORNE_RGB_EFFECT_COUNT; e++) {
         struct corne_rgb_params p = start(e);
@@ -106,6 +115,7 @@ static void test_ambient_stays_cool(void) {
 int main(void) {
     test_current_budget();
     test_reactive();
+    test_dim_orange_stays_orange();
     test_layer_color();
     test_ambient_stays_cool();
     puts("all effect tests passed");

@@ -49,7 +49,7 @@ static struct rgb_state {
 } state = {
     .hue = CONFIG_CORNE_RGB_HUE_START,
     .sat = 100,
-    .brt = 100,
+    .brt = CONFIG_CORNE_RGB_BRT_START,
     .speed = 3,
     .effect = CORNE_RGB_REACTIVE,
     .on = IS_ENABLED(CONFIG_CORNE_RGB_ON_START),
@@ -312,14 +312,14 @@ ZMK_SUBSCRIPTION(corne_rgb, zmk_layer_state_changed);
 
 #if IS_ENABLED(CONFIG_SETTINGS)
 static void save_state(struct k_work *work) {
-    settings_save_one("corne_rgb/state2", &state, sizeof(state));
+    settings_save_one("corne_rgb/state3", &state, sizeof(state));
 }
 
 static K_WORK_DELAYABLE_DEFINE(save_work, save_state);
 
 static int load_setting(const char *name, size_t len, settings_read_cb read_cb, void *cb_arg) {
-    // Not "state": hues saved there are relative to the old blue default.
-    if (settings_name_steq(name, "state2", NULL)) {
+    // Renamed whenever the defaults change, so that older saved values don't hide them.
+    if (settings_name_steq(name, "state3", NULL)) {
         struct rgb_state saved;
         if (len != sizeof(saved) || read_cb(cb_arg, &saved, sizeof(saved)) != sizeof(saved) ||
             saved.effect >= CORNE_RGB_EFFECT_COUNT) {
