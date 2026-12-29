@@ -76,10 +76,10 @@ Each half has one RGB LED per key. Hold the Number layer and press:
 | , / . | Brighter / dimmer |
 | C | Shift the colors |
 
-The effects, in order: reactive (blue, keys flare orange as you type), gradient
+The effects, in order: reactive (orange, keys flare blue as you type), gradient
 (aqua to purple), starlight, solid, breathe, spectrum, and swirl.
 
-While a layer is active, both halves show its color instead: Number is orange,
+While a layer is active, both halves show its color instead: Number is blue,
 Symbol is pink, and Fn is green.
 
 **Calibrate once after flashing.** The firmware does not know which LED sits

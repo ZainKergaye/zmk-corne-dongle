@@ -72,7 +72,7 @@ config CORNE_RGB_ON_START
 config CORNE_RGB_HUE_START
     int "Initial hue in degrees"
     range 0 359
-    default 205
+    default 25
 
 config CORNE_RGB_MAX_MA
     int "LED current budget for each half in mA"

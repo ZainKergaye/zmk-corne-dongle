@@ -22,7 +22,7 @@ static struct corne_rgb_params start(uint8_t effect) {
     for (int i = 0; i < CORNE_RGB_LEDS; i++) {
         f.x[i] = i % 6 * 100;
     }
-    return (struct corne_rgb_params){.hue = 205, .hue_ref = 205, .sat = 100, .brt = 100,
+    return (struct corne_rgb_params){.hue = 25, .hue_ref = 25, .sat = 100, .brt = 100,
                                      .speed = 3, .effect = effect, .max_ma = 120};
 }
 
@@ -53,10 +53,10 @@ static void test_reactive(void) {
     struct corne_rgb_params p = start(CORNE_RGB_REACTIVE);
     corne_rgb_render(&f, &p, 0, out);
     struct corne_rgb_color base = out[0];
-    assert(base.b > base.r && base.b > 0);
+    assert(base.r > base.b && base.r > 0); // orange
 
     corne_rgb_render(&f, &p, 1u << 4, out);
-    assert(out[4].r > 200 && out[4].r > 4 * out[4].b);
+    assert(out[4].b > 200 && out[4].b > 4 * out[4].r); // blue
     assert(memcmp(&out[3], &base, sizeof(base)) == 0);
 
     int frames = 0;
@@ -75,7 +75,7 @@ static void test_layer_color(void) {
             corne_rgb_render(&f, &p, 0, out);
         }
         for (int i = 0; i < CORNE_RGB_LEDS; i++) {
-            assert(out[i].r > out[i].g && out[i].g > 0 && out[i].b == 0); // orange
+            assert(out[i].b > out[i].g && out[i].g > 0 && out[i].r == 0); // blue
             assert(memcmp(&out[i], &out[0], sizeof(out[0])) == 0);
         }
         p.layer = 0;

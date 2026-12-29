@@ -7,19 +7,19 @@
 
 /*
  * Palette for bright rooms: fully saturated, since pale colors wash out in
- * daylight. Ambient effects stay between aqua and purple so that the warm
- * layer colors and key flares always stand out.
+ * daylight. The default is orange with blue key flares; gradient and starlight
+ * stay between aqua and purple.
  */
 #define HUE_AMBIENT_FROM 165
 #define HUE_AMBIENT_SPAN 125
-#define HUE_REACTIVE_BASE 205
-#define HUE_REACTIVE_FLARE 25
+#define HUE_REACTIVE_BASE 25
+#define HUE_REACTIVE_FLARE 205
 #define REACTIVE_BASE_LEVEL 110
 
 static const uint16_t star_hues[] = {170, 205, 285};
 
-/* Layers 1, 2, 3, ...: orange, pink, green, red. Layer 0 shows the effect. */
-static const uint16_t layer_hues[] = {25, 330, 105, 0};
+/* Layers 1, 2, 3, ...: blue, pink, green, red. Layer 0 shows the effect. */
+static const uint16_t layer_hues[] = {205, 330, 105, 0};
 
 #define COUNT(a) (sizeof(a) / sizeof((a)[0]))
 
