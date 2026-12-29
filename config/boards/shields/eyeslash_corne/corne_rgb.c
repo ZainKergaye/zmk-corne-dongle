@@ -85,6 +85,12 @@ static const uint16_t key_x[] = {DT_FOREACH_PROP_ELEM_SEP(LAYOUT, keys, KEY_X, (
 /* Frames to resend after power-up, in case the LEDs were not ready for the first. */
 #define POWER_UP_FRAMES 10
 
+/* Time for the LED supply to rise before the first frame. */
+#define POWER_UP_MS 5
+
+/* How long the LEDs hold black before losing power, so they are dark when it drops. */
+#define POWER_DOWN_MS 20
+
 static const struct device *const strip = DEVICE_DT_GET(STRIP);
 static const struct device *const ext_power = DEVICE_DT_GET(DT_INST(0, zmk_ext_power_generic));
 
@@ -218,7 +224,10 @@ static void render(struct k_work *work) {
     if (dark_frames >= DARK_TIMEOUT_FRAMES) {
         dark_frames = DARK_TIMEOUT_FRAMES;
         if (powered != 0) {
+            // Sent twice in case one frame is corrupted.
             send(black);
+            send(black);
+            k_msleep(POWER_DOWN_MS);
             ext_power_disable(ext_power);
             powered = 0;
         }
@@ -226,6 +235,7 @@ static void render(struct k_work *work) {
     }
     if (powered != 1) {
         ext_power_enable(ext_power);
+        k_msleep(POWER_UP_MS);
         powered = 1;
         resend = POWER_UP_FRAMES;
     }
