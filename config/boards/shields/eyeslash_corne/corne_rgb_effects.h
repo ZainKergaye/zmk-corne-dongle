@@ -18,6 +18,7 @@
 #define CORNE_RGB_FPS 30
 
 enum corne_rgb_effect {
+    CORNE_RGB_LAYERS_ONLY, // dark until a layer is active
     CORNE_RGB_REACTIVE,
     CORNE_RGB_GRADIENT,
     CORNE_RGB_STARLIGHT,

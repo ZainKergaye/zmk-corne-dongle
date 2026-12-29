@@ -76,6 +76,25 @@ static void test_dim_orange_stays_orange(void) {
     }
 }
 
+static void test_layers_only_is_dark(void) {
+    static const struct corne_rgb_color black[CORNE_RGB_LEDS];
+    struct corne_rgb_params p = start(CORNE_RGB_LAYERS_ONLY);
+    corne_rgb_render(&f, &p, 0x7F, out);
+    assert(memcmp(out, black, sizeof(out)) == 0);
+
+    p.layer = 1;
+    p.brt = 10;
+    corne_rgb_render(&f, &p, 0, out);
+    corne_rgb_render(&f, &p, 0, out);
+    assert(out[0].b > 0);
+
+    p.layer = 0;
+    for (int t = 0; t < 4; t++) {
+        corne_rgb_render(&f, &p, 0x7F, out);
+    }
+    assert(memcmp(out, black, sizeof(out)) == 0);
+}
+
 static void test_layer_color(void) {
     for (int e = 0; e < CORNE_RGB_EFFECT_COUNT; e++) {
         struct corne_rgb_params p = start(e);
@@ -116,6 +135,7 @@ int main(void) {
     test_current_budget();
     test_reactive();
     test_dim_orange_stays_orange();
+    test_layers_only_is_dark();
     test_layer_color();
     test_ambient_stays_cool();
     puts("all effect tests passed");

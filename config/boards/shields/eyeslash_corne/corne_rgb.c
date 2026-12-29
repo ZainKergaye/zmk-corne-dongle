@@ -51,7 +51,7 @@ static struct rgb_state {
     .sat = 100,
     .brt = CONFIG_CORNE_RGB_BRT_START,
     .speed = 3,
-    .effect = CORNE_RGB_REACTIVE,
+    .effect = CORNE_RGB_LAYERS_ONLY,
     .on = IS_ENABLED(CONFIG_CORNE_RGB_ON_START),
 };
 
@@ -78,6 +78,12 @@ static const uint16_t key_x[] = {DT_FOREACH_PROP_ELEM_SEP(LAYOUT, keys, KEY_X, (
 
 /* Calibration moves on after this long without a key press. */
 #define CALIBRATE_TIMEOUT_FRAMES (10 * CORNE_RGB_FPS)
+
+/* LEDs draw power even while black, so cut their supply after this long. */
+#define DARK_TIMEOUT_FRAMES (2 * CORNE_RGB_FPS)
+
+/* Frames to resend after power-up, in case the LEDs were not ready for the first. */
+#define POWER_UP_FRAMES 10
 
 static const struct device *const strip = DEVICE_DT_GET(STRIP);
 static const struct device *const ext_power = DEVICE_DT_GET(DT_INST(0, zmk_ext_power_generic));
@@ -154,11 +160,29 @@ static void calibrate_step(struct corne_rgb_color *out) {
     out[calibrate_led] = (struct corne_rgb_color){120, 120, 120};
 }
 
-static void render(struct k_work *work) {
-    static struct corne_rgb_color shown[CORNE_RGB_LEDS];
-    static struct corne_rgb_color out[CORNE_RGB_LEDS];
+static void send(const struct corne_rgb_color *out) {
     // The driver may use the pixel buffer as scratch space, so refill it each time.
     static struct led_rgb pixels[CORNE_RGB_LEDS];
+
+    for (int i = 0; i < CORNE_RGB_LEDS; i++) {
+        pixels[i].r = out[i].r;
+        pixels[i].g = out[i].g;
+        pixels[i].b = out[i].b;
+    }
+
+    int err = led_strip_update_rgb(strip, pixels, CORNE_RGB_LEDS);
+    if (err < 0) {
+        LOG_ERR("Failed to update the RGB strip (%d)", err);
+    }
+}
+
+static void render(struct k_work *work) {
+    static const struct corne_rgb_color black[CORNE_RGB_LEDS];
+    static struct corne_rgb_color shown[CORNE_RGB_LEDS];
+    static struct corne_rgb_color out[CORNE_RGB_LEDS];
+    static int dark_frames = DARK_TIMEOUT_FRAMES;
+    static int resend;
+    static int powered = -1; // unknown at boot
     bool lit = state.on && !idle;
 
     if (lit) {
@@ -184,35 +208,36 @@ static void render(struct k_work *work) {
             calibrate_step(out);
         }
 
-        // Save power on still frames, but resend now and then in case the LEDs
-        // missed one while their supply was coming up.
-        if (frame.tick > 10 && frame.tick % CORNE_RGB_FPS &&
-            memcmp(out, shown, sizeof(out)) == 0) {
-            return;
-        }
+        dark_frames = memcmp(out, black, sizeof(out)) ? 0 : dark_frames + 1;
     } else {
         calibrate_led = -1;
         memset(out, 0, sizeof(out));
+        dark_frames = DARK_TIMEOUT_FRAMES;
     }
 
-    memcpy(shown, out, sizeof(out));
-    for (int i = 0; i < CORNE_RGB_LEDS; i++) {
-        pixels[i].r = out[i].r;
-        pixels[i].g = out[i].g;
-        pixels[i].b = out[i].b;
-    }
-
-    int err = led_strip_update_rgb(strip, pixels, CORNE_RGB_LEDS);
-    if (err < 0) {
-        LOG_ERR("Failed to update the RGB strip (%d)", err);
-    }
-    if (!lit) {
-        ext_power_disable(ext_power);
-        // A key press may have woken the LEDs while this ran.
-        if (state.on && !idle) {
-            ext_power_enable(ext_power);
+    if (dark_frames >= DARK_TIMEOUT_FRAMES) {
+        dark_frames = DARK_TIMEOUT_FRAMES;
+        if (powered != 0) {
+            send(black);
+            ext_power_disable(ext_power);
+            powered = 0;
         }
+        return;
     }
+    if (powered != 1) {
+        ext_power_enable(ext_power);
+        powered = 1;
+        resend = POWER_UP_FRAMES;
+    }
+
+    // Skip still frames to save power, apart from one refresh a second.
+    if (resend > 0) {
+        resend--;
+    } else if (frame.tick % CORNE_RGB_FPS && memcmp(out, shown, sizeof(out)) == 0) {
+        return;
+    }
+    memcpy(shown, out, sizeof(out));
+    send(out);
 }
 
 static K_WORK_DEFINE(render_work, render);
@@ -225,7 +250,6 @@ static K_TIMER_DEFINE(render_timer, on_tick, NULL);
 
 static void apply_power(void) {
     if (state.on && !idle) {
-        ext_power_enable(ext_power);
         frame.tick = 0;
         k_timer_start(&render_timer, K_NO_WAIT, K_MSEC(1000 / CORNE_RGB_FPS));
     } else {
@@ -312,14 +336,14 @@ ZMK_SUBSCRIPTION(corne_rgb, zmk_layer_state_changed);
 
 #if IS_ENABLED(CONFIG_SETTINGS)
 static void save_state(struct k_work *work) {
-    settings_save_one("corne_rgb/state3", &state, sizeof(state));
+    settings_save_one("corne_rgb/state4", &state, sizeof(state));
 }
 
 static K_WORK_DELAYABLE_DEFINE(save_work, save_state);
 
 static int load_setting(const char *name, size_t len, settings_read_cb read_cb, void *cb_arg) {
     // Renamed whenever the defaults change, so that older saved values don't hide them.
-    if (settings_name_steq(name, "state3", NULL)) {
+    if (settings_name_steq(name, "state4", NULL)) {
         struct rgb_state saved;
         if (len != sizeof(saved) || read_cb(cb_arg, &saved, sizeof(saved)) != sizeof(saved) ||
             saved.effect >= CORNE_RGB_EFFECT_COUNT) {

@@ -7,8 +7,8 @@
 
 /*
  * Palette for bright rooms: fully saturated, since pale colors wash out in
- * daylight. The default is orange with blue key flares; gradient and starlight
- * stay between aqua and purple.
+ * daylight. Reactive is orange with blue key flares; gradient and starlight stay
+ * between aqua and purple.
  */
 #define HUE_AMBIENT_FROM 165
 #define HUE_AMBIENT_SPAN 125
@@ -93,6 +93,8 @@ static struct corne_rgb_color effect_color(struct corne_rgb_frame *f, int i,
     uint32_t t = f->tick * p->speed;
 
     switch (p->effect) {
+    case CORNE_RGB_LAYERS_ONLY:
+        return (struct corne_rgb_color){0};
     case CORNE_RGB_REACTIVE:
         return blend(hsv(HUE_REACTIVE_BASE + shift, p->sat, REACTIVE_BASE_LEVEL),
                      hsv(HUE_REACTIVE_FLARE + shift, p->sat, 255), f->heat[i]);

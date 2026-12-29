@@ -78,13 +78,14 @@ Number layer and press:
 | , / . | Brighter / dimmer |
 | C | Shift the colors |
 
-The effects, in order: reactive (orange, key groups flare blue as you type), gradient
-(aqua to purple), starlight, solid, breathe, spectrum, and swirl.
+While a layer is active, both halves show its color: Number is blue, Symbol is
+pink, and Fn is green. The QWERTY layer has no color by default.
 
-While a layer is active, both halves show its color instead: Number is blue,
-Symbol is pink, and Fn is green.
+To light QWERTY too, pick another effect with B. In order: layers only (the
+default), reactive (orange, key groups flare blue as you type), gradient (aqua
+to purple), starlight, solid, breathe, spectrum, and swirl.
 
-**Calibrate once after flashing.** The firmware does not know which keys belong
+**Calibrate once to use the reactive or gradient effect.** The firmware does not know which keys belong
 to which group, so until then every key press flares the whole half. Open an
 empty text document, then hold the Symbol layer and press C. One group lights up
 on each half; press its three keys, in any order, and the next group lights up.

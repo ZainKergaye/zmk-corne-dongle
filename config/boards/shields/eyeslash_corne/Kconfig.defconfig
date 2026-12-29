@@ -67,7 +67,8 @@ config CORNE_RGB
 if CORNE_RGB
 
 config CORNE_RGB_ON_START
-    bool "Turn the LEDs on at first boot"
+    bool "Enable the lights at first boot"
+    default y
 
 config CORNE_RGB_HUE_START
     int "Initial hue in degrees"
