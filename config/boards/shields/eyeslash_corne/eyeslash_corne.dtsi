@@ -14,7 +14,6 @@
         zmk,kscan = &kscan0;
         zmk,battery = &vbatt;
         zmk,physical-layout = &eyeslash_corne_layout;
-        zmk,underglow = &led_strip;
         zmk,backlight = &backlight;
 
     };
@@ -121,7 +120,7 @@ zephyr_udc0: &usbd {
         spi-max-frequency = <4000000>;
 
         /* WS2812 */
-        chain-length = <7>; /* 6 keys have underglow at the moment */
+        chain-length = <21>; /* one per key */
         spi-one-frame = <0x70>;
         spi-zero-frame = <0x40>;
 
