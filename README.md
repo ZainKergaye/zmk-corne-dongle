@@ -64,6 +64,37 @@ Shift, and the bottom-left outer key is left Control.
 The encoder scrolls by default; press it for Command-F. While the Number layer
 is held, rotation controls volume and its press mutes audio.
 
+## Lighting
+
+Each half has one RGB LED per key. Hold the Number layer and press:
+
+| Key | Action |
+| --- | --- |
+| X / Z | Lights on / off |
+| B / N | Next / previous effect |
+| M / V | Faster / slower |
+| , / . | Brighter / dimmer |
+| C | Shift the colors |
+
+The effects, in order: reactive (blue, keys flare orange as you type), gradient
+(aqua to purple), starlight, solid, breathe, spectrum, and swirl.
+
+While a layer is active, both halves show its color instead: Number is orange,
+Symbol is pink, and Fn is green.
+
+**Calibrate once after flashing.** The firmware does not know which LED sits
+under which key, so until then every key press flares the whole half. Open an
+empty text document, then hold the Symbol layer and press C. One LED lights up
+on each half; press the key it is under and the next one lights up. If you see
+no light, wait 10 seconds and it moves on. The result is saved on each half.
+
+The LEDs turn off after 30 seconds without typing. `CONFIG_CORNE_RGB_MAX_MA` in
+the two `peripheral` `.conf` files limits their current: raise it for more
+brightness, lower it for more battery life. Colors are at the top of
+`corne_rgb_effects.c`.
+
+## Flashing a controller
+
 To flash a controller, double-tap its reset button to enter its UF2 bootloader,
 then copy the matching `.uf2` file to its mounted drive. Repeat for each of the
 three controllers.
