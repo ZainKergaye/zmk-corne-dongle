@@ -82,7 +82,7 @@ While a layer is active, both halves show its color: Number is blue, Symbol is
 pink, and Fn is green. The QWERTY layer has no color by default.
 
 To light QWERTY too, pick another effect with B. In order: layers only (the
-default), reactive (orange, key groups flare blue as you type), gradient (aqua
+default), reactive (dark, key groups flare blue as you type), gradient (aqua
 to purple), starlight, solid, breathe, spectrum, and swirl.
 
 **Calibrate once to use the reactive or gradient effect.** The firmware does not know which keys belong

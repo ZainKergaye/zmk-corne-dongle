@@ -53,10 +53,10 @@ static void test_reactive(void) {
     struct corne_rgb_params p = start(CORNE_RGB_REACTIVE);
     corne_rgb_render(&f, &p, 0, out);
     struct corne_rgb_color base = out[0];
-    assert(base.r > base.b && base.r > 0); // orange
+    assert(base.r + base.g + base.b == 0); // dark until a key is pressed
 
     corne_rgb_render(&f, &p, 1u << 4, out);
-    assert(out[4].b > 200 && out[4].b > 4 * out[4].r); // blue
+    assert(out[4].b > 200 && out[4].r == 0); // blue
     assert(memcmp(&out[3], &base, sizeof(base)) == 0);
 
     int frames = 0;
@@ -69,7 +69,7 @@ static void test_reactive(void) {
 
 static void test_dim_orange_stays_orange(void) {
     for (int brt = 10; brt <= 100; brt += 10) {
-        struct corne_rgb_params p = start(CORNE_RGB_REACTIVE);
+        struct corne_rgb_params p = start(CORNE_RGB_SOLID);
         p.brt = brt;
         corne_rgb_render(&f, &p, 0, out);
         assert(out[0].g > 0 && out[0].r > 3 * out[0].g && out[0].b == 0);
