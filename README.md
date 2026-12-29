@@ -9,14 +9,39 @@ ZMK firmware configuration for an Eyelash Peripherals Corne keyboard.
 | Setup | Firmware |
 | --- | --- |
 | Dongle / central controller | `eyeslash_corne_central_dongle_oled.uf2` |
-| Left keyboard half | `eyeslash_corne_peripheral_left nice_view_custom-nice_nano_v2-zmk.uf2` |
-| Right keyboard half | `eyeslash_corne_peripheral_right nice_view_custom-nice_nano_v2-zmk.uf2` |
-| Settings reset (recovery only) | `nice_nano_v2-zmk.uf2` |
+| Left keyboard half | `eyeslash_corne_peripheral_left.uf2` |
+| Right keyboard half | `eyeslash_corne_peripheral_right.uf2` |
+| Settings reset (recovery and the 4.1 upgrade) | `settings_reset.uf2` |
 
 This configuration uses a dedicated dongle: flash the dongle, left half, and
 right half with their matching files from the same build. Do not flash the
 settings-reset image during a normal update; it clears the controller's stored
 settings and pairings.
+
+### Upgrading from ZMK 0.3 to 4.1
+
+ZMK 4.1 halves cannot connect to a 0.3 dongle, or the other way round, so flash
+all three controllers in one sitting:
+
+1. Flash `settings_reset.uf2` to the dongle, left half, and right half.
+2. Flash each controller with its matching firmware from the table above.
+3. Pair the dongle with your Bluetooth hosts again.
+
+The reset also erases keymap changes saved from Studio.
+
+## DYA Studio
+
+Connect the dongle and open [DYA Studio](https://studio.dya.cormoran.works/) to
+edit the keymap without reflashing. It can also create:
+
+- **Combos**: press several keys together to trigger one action.
+- **Macros**: play back a sequence of keys. Bind a key to `Runtime Macro` with
+  the macro's slot number.
+- **Tap dances**: one key does different things on one, two, or three taps. Bind
+  a key to the runtime tap dance behavior with its ID.
+
+These are stored on the dongle. Debounce is fixed at build time (8 ms, in
+`config/eyeslash_corne.conf`).
 
 ## iPad battery reporting
 
@@ -75,3 +100,10 @@ nix build .#right   # result/zmk.uf2
 `nix build .#firmware` remains the two-half release build. Nix builds in clean
 directories, so a changed keymap still requires recompiling each selected
 controller; the individual targets avoid compiling the other images.
+
+### Updating ZMK and its modules
+
+`config/west.yml` pins every project to a commit, because Nix checks the fetched
+sources against `zephyrDepsHash` in `flake.nix`. To update, change the commits in
+`config/west.yml`, set `zephyrDepsHash = lib.fakeHash;`, run `nix build .#dongle`,
+and copy the hash it reports as `got:` into `flake.nix`.

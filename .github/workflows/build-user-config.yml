@@ -35,8 +35,8 @@ jobs:
           yq -oj "${{ inputs.build_matrix_path }}"
 
   build:
-    # ZMK v0.3's build container is not validated on the rolling ubuntu-latest
-    # image (Ubuntu 26 at the time of this change). Keep the host stable.
+    # The ZMK build container is not validated on the rolling ubuntu-latest
+    # image. Keep the host stable.
     runs-on: ubuntu-24.04
     container:
       image: zmkfirmware/zmk-build-arm:stable
@@ -51,7 +51,7 @@ jobs:
       - name: Create build directory
         run: echo "build_dir=$(mktemp -d)" >> $GITHUB_ENV
       - name: Prepare variables
-        shell: sh -x {0}
+        shell: bash -x {0}
         env:
           board: ${{ matrix.board }}
           shield: ${{ matrix.shield }}
@@ -73,7 +73,7 @@ jobs:
           echo "extra_west_args=${extra_west_args}" >> $GITHUB_ENV
           echo "extra_cmake_args=${shield:+-DSHIELD=\"$shield\"}${zmk_load_arg}" >> $GITHUB_ENV
           echo "display_name=${shield:+$shield - }${board}" >> $GITHUB_ENV
-          echo "artifact_name=${artifact_name:-${shield:+$shield-}${board}-zmk}" >> $GITHUB_ENV
+          echo "artifact_name=${artifact_name:-${shield:+$shield-}${board//\//_}-zmk}" >> $GITHUB_ENV
       - name: Copy config files to isolated temporary directory
         run: |
           if [ "${{ env.base_dir }}" != "${GITHUB_WORKSPACE}" ]; then
