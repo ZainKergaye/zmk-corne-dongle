@@ -131,7 +131,27 @@ static void test_ambient_stays_cool(void) {
     }
 }
 
+static void test_key_columns(void) {
+    // Left: T G B Space, R F V + thumb, E D C + thumb, then three columns without one.
+    static const int left[6][4] = {{5, 18, 33, 44}, {4, 17, 32, 43}, {3, 16, 31, 42},
+                                   {2, 15, 30, -1}, {1, 14, 29, -1}, {0, 13, 28, -1}};
+    static const int right[6][4] = {{7, 22, 36, 45},  {8, 23, 37, 46},  {9, 24, 38, 47},
+                                    {10, 25, 39, -1}, {11, 26, 40, -1}, {12, 27, 41, -1}};
+    int lit = 0;
+    for (int led = 0; led < 6; led++) {
+        for (int k = 0; k < 4; k++) {
+            assert(left[led][k] < 0 || corne_rgb_key_led(left[led][k]) == led);
+            assert(right[led][k] < 0 || corne_rgb_key_led(right[led][k]) == led);
+        }
+    }
+    for (int pos = 0; pos < 100; pos++) {
+        lit += corne_rgb_key_led(pos) >= 0;
+    }
+    assert(lit == 42); // the encoder and five-way switch have no LED
+}
+
 int main(void) {
+    test_key_columns();
     test_current_budget();
     test_reactive();
     test_dim_orange_stays_orange();
