@@ -11,10 +11,13 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* Each half has 21 LEDs wired as 7 addresses, so three keys always light together. */
+/*
+ * Each half has an LED under all 21 keys, but only 7 addresses: a column of
+ * keys, with its thumb key if it has one, shares one address and one color.
+ * The last address seems to light nothing. "LED n" below means address n.
+ */
 #define CORNE_RGB_LEDS 7
-#define CORNE_RGB_KEYS_PER_LED 3
-#define CORNE_RGB_NO_KEY 0xFF
+#define CORNE_RGB_KEYS_PER_LED 3 // on average
 #define CORNE_RGB_FPS 30
 
 enum corne_rgb_effect {
@@ -57,6 +60,9 @@ struct corne_rgb_frame {
         uint8_t color;
     } star[CORNE_RGB_LEDS];
 };
+
+/* The LED that lights the key at this keymap position, or -1 if it has none. */
+int corne_rgb_key_led(uint32_t position);
 
 /* Advance one frame. Bit n of `hits` is set if a key lit by LED n was just pressed. */
 void corne_rgb_render(struct corne_rgb_frame *f, const struct corne_rgb_params *p, uint32_t hits,

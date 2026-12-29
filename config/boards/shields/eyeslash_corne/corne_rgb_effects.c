@@ -19,10 +19,24 @@ static const uint16_t star_hues[] = {170, 205, 285};
 /* Layers 1, 2, 3, ...: blue, pink, green, red. Layer 0 shows the effect. */
 static const uint16_t layer_hues[] = {205, 330, 105, 0};
 
+/* The LED under each key, in keymap order. Both halves count from the middle outward. */
+// clang-format off
+static const int8_t key_leds[] = {
+    5, 4, 3, 2, 1, 0,     -1,      0, 1, 2, 3, 4, 5,
+    5, 4, 3, 2, 1, 0, -1, -1, -1,  0, 1, 2, 3, 4, 5,
+    5, 4, 3, 2, 1, 0, -1, -1,      0, 1, 2, 3, 4, 5,
+             2, 1, 0,              0, 1, 2,
+};
+// clang-format on
+
 #define COUNT(a) (sizeof(a) / sizeof((a)[0]))
 
 /* Datasheet current of a WS2812-class color channel at full duty, for every LED on an address. */
 #define CHANNEL_MA (12 * CORNE_RGB_KEYS_PER_LED)
+
+int corne_rgb_key_led(uint32_t position) {
+    return position < COUNT(key_leds) ? key_leds[position] : -1;
+}
 
 static struct corne_rgb_color hsv(uint32_t hue, uint8_t sat, uint8_t level) {
     hue %= 360;
