@@ -46,6 +46,17 @@ them, build and uptime details, and a log of dongle crashes.
 Your edits are stored on the dongle. Debounce is fixed at build time (8 ms, in
 `config/eyeslash_corne.conf`).
 
+## On-screen keymap overlay
+
+The dongle reports the active layer and the keys you hold to the computer over
+Raw HID, by USB or Bluetooth. [ZMK Keymap Viewer](https://github.com/Intersebbtor/ZMK-keymap-viewer)
+(macOS) and [KeyPeek](https://github.com/srwi/keypeek) use this to show the
+current layer on screen. Any program on the computer can read these reports.
+
+After flashing a dongle that did not have this before, remove the keyboard from
+the computer's Bluetooth settings and pair it again, or the computer will not see
+the new reports.
+
 ## iPad battery reporting
 
 When the dongle is paired directly to an iPad over Bluetooth (select the

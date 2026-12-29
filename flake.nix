@@ -66,7 +66,7 @@
           name = "firmware-dongle";
           src = sourceFiles;
           inherit board zephyrDepsHash;
-          shield = "eyeslash_corne_central_dongle dongle_display";
+          shield = "eyeslash_corne_central_dongle dongle_display raw_hid_adapter";
           # Adds the studio-rpc-usb-uart snippet and the protobuf tooling.
           enableZmkStudio = true;
           extraCmakeFlags = [
