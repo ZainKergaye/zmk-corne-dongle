@@ -38,11 +38,11 @@ static void test_current_budget(void) {
                 p.speed = 5;
                 for (int t = 0; t < 2000; t++) {
                     int total = 0;
-                    corne_rgb_render(&f, &p, t % 7 ? 0 : 0x1FFFFF, out);
+                    corne_rgb_render(&f, &p, t % 7 ? 0 : 0x7F, out);
                     for (int i = 0; i < CORNE_RGB_LEDS; i++) {
                         total += sum(i);
                     }
-                    assert(total * 12 / 255 <= p.max_ma);
+                    assert(total * 12 * CORNE_RGB_KEYS_PER_LED / 255 <= p.max_ma);
                 }
             }
         }

@@ -73,49 +73,72 @@ BUILD_ASSERT(DT_PROP(STRIP, chain_length) == CORNE_RGB_LEDS, "LED count mismatch
 #define KEY_X(node, prop, i) DT_PHA_BY_IDX(node, prop, i, x)
 static const uint16_t key_x[] = {DT_FOREACH_PROP_ELEM_SEP(LAYOUT, keys, KEY_X, (, ))};
 
-/* Used for LEDs whose key is unknown: the middle of the keyboard. */
+/* Used for LEDs whose keys are unknown: the middle of the keyboard. */
 #define X_CENTER 825
 
-/* Skip an LED during calibration if nobody presses its key. */
+/* Calibration moves on after this long without a key press. */
 #define CALIBRATE_TIMEOUT_FRAMES (10 * CORNE_RGB_FPS)
 
 static const struct device *const strip = DEVICE_DT_GET(STRIP);
 static const struct device *const ext_power = DEVICE_DT_GET(DT_INST(0, zmk_ext_power_generic));
 
 static struct corne_rgb_frame frame = {.rng = 1};
-static uint8_t led_key[CORNE_RGB_LEDS] = {[0 ... CORNE_RGB_LEDS - 1] = CORNE_RGB_NO_KEY};
+/* Positions of the keys each LED lights, filled from the front. */
+static uint8_t led_keys[CORNE_RGB_LEDS][CORNE_RGB_KEYS_PER_LED] = {
+    [0 ... CORNE_RGB_LEDS - 1] = {[0 ... CORNE_RGB_KEYS_PER_LED - 1] = CORNE_RGB_NO_KEY}};
 
 static atomic_t hits;
 static atomic_t active_layer;
 static atomic_t calibrate_request;
-static atomic_t calibrate_key = ATOMIC_INIT(CORNE_RGB_NO_KEY);
+static ATOMIC_DEFINE(calibrate_keys, ARRAY_SIZE(key_x));
 static bool idle;
 
 /* Only touched by the render work. */
 static int calibrate_led = -1;
+static int calibrate_count;
 static int calibrate_frames;
 
 static void locate_leds(void) {
     for (int i = 0; i < CORNE_RGB_LEDS; i++) {
-        frame.x[i] = led_key[i] < ARRAY_SIZE(key_x) ? key_x[led_key[i]] : X_CENTER;
+        frame.x[i] = led_keys[i][0] < ARRAY_SIZE(key_x) ? key_x[led_keys[i][0]] : X_CENTER;
     }
 }
 
 #if IS_ENABLED(CONFIG_SETTINGS)
 // Runs on the system queue: the low priority queue's stack is too small for flash writes.
 static void save_leds(struct k_work *work) {
-    settings_save_one("corne_rgb/leds", led_key, sizeof(led_key));
+    settings_save_one("corne_rgb/keys", led_keys, sizeof(led_keys));
 }
 
 static K_WORK_DEFINE(save_leds_work, save_leds);
 #endif
 
-static void calibrate_step(struct corne_rgb_color *out) {
-    uint8_t key = atomic_set(&calibrate_key, CORNE_RGB_NO_KEY);
+static void calibrate_start_led(int led) {
+    calibrate_led = led;
+    calibrate_count = 0;
+    calibrate_frames = 0;
+    if (led < CORNE_RGB_LEDS) {
+        memset(led_keys[led], CORNE_RGB_NO_KEY, sizeof(led_keys[led]));
+    }
+}
 
-    if (key != CORNE_RGB_NO_KEY || ++calibrate_frames > CALIBRATE_TIMEOUT_FRAMES) {
-        led_key[calibrate_led++] = key;
+static void calibrate_step(struct corne_rgb_color *out) {
+    uint8_t *keys = led_keys[calibrate_led];
+
+    calibrate_frames++;
+    // The lit keys may be pressed one by one or all at once.
+    for (int pos = 0; pos < ARRAY_SIZE(key_x); pos++) {
+        if (!atomic_test_and_clear_bit(calibrate_keys, pos) ||
+            calibrate_count == CORNE_RGB_KEYS_PER_LED ||
+            memchr(keys, pos, calibrate_count) != NULL) {
+            continue;
+        }
+        keys[calibrate_count++] = pos;
         calibrate_frames = 0;
+    }
+
+    if (calibrate_count == CORNE_RGB_KEYS_PER_LED || calibrate_frames > CALIBRATE_TIMEOUT_FRAMES) {
+        calibrate_start_led(calibrate_led + 1);
     }
 
     if (calibrate_led == CORNE_RGB_LEDS) {
@@ -152,9 +175,10 @@ static void render(struct k_work *work) {
         corne_rgb_render(&frame, &params, atomic_clear(&hits), out);
 
         if (atomic_clear(&calibrate_request)) {
-            atomic_set(&calibrate_key, CORNE_RGB_NO_KEY);
-            calibrate_led = 0;
-            calibrate_frames = 0;
+            for (int pos = 0; pos < ARRAY_SIZE(key_x); pos++) {
+                atomic_clear_bit(calibrate_keys, pos);
+            }
+            calibrate_start_led(0);
         }
         if (calibrate_led >= 0) {
             calibrate_step(out);
@@ -216,11 +240,14 @@ static int on_event(const zmk_event_t *eh) {
         if (key->state) {
             for (int i = 0; i < CORNE_RGB_LEDS; i++) {
                 // Without calibration, every key flares the whole half.
-                if (led_key[i] == key->position || led_key[i] == CORNE_RGB_NO_KEY) {
+                if (led_keys[i][0] == CORNE_RGB_NO_KEY ||
+                    memchr(led_keys[i], key->position, sizeof(led_keys[i])) != NULL) {
                     atomic_set_bit(&hits, i);
                 }
             }
-            atomic_set(&calibrate_key, key->position);
+            if (key->position < ARRAY_SIZE(key_x)) {
+                atomic_set_bit(calibrate_keys, key->position);
+            }
         }
         return ZMK_EV_EVENT_BUBBLE;
     }
@@ -302,11 +329,11 @@ static int load_setting(const char *name, size_t len, settings_read_cb read_cb, 
         return 0;
     }
 #if HAS_LEDS
-    if (settings_name_steq(name, "leds", NULL)) {
-        if (len != sizeof(led_key)) {
+    if (settings_name_steq(name, "keys", NULL)) {
+        if (len != sizeof(led_keys)) {
             return -EINVAL;
         }
-        return MIN(read_cb(cb_arg, led_key, sizeof(led_key)), 0);
+        return MIN(read_cb(cb_arg, led_keys, sizeof(led_keys)), 0);
     }
 #endif
     return -ENOENT;

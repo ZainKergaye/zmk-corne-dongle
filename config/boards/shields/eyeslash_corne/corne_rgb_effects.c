@@ -23,8 +23,8 @@ static const uint16_t layer_hues[] = {205, 330, 105, 0};
 
 #define COUNT(a) (sizeof(a) / sizeof((a)[0]))
 
-/* Datasheet current of one WS2812-class color channel at full duty. */
-#define CHANNEL_MA 12
+/* Datasheet current of a WS2812-class color channel at full duty, for every LED on an address. */
+#define CHANNEL_MA (12 * CORNE_RGB_KEYS_PER_LED)
 
 static struct corne_rgb_color hsv(uint32_t hue, uint8_t sat, uint8_t level) {
     hue %= 360;

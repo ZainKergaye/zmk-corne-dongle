@@ -11,7 +11,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#define CORNE_RGB_LEDS 21
+/* Each half has 21 LEDs wired as 7 addresses, so three keys always light together. */
+#define CORNE_RGB_LEDS 7
+#define CORNE_RGB_KEYS_PER_LED 3
 #define CORNE_RGB_NO_KEY 0xFF
 #define CORNE_RGB_FPS 30
 
@@ -55,6 +57,6 @@ struct corne_rgb_frame {
     } star[CORNE_RGB_LEDS];
 };
 
-/* Advance one frame. Bit n of `hits` is set if LED n's key was just pressed. */
+/* Advance one frame. Bit n of `hits` is set if a key lit by LED n was just pressed. */
 void corne_rgb_render(struct corne_rgb_frame *f, const struct corne_rgb_params *p, uint32_t hits,
                       struct corne_rgb_color out[CORNE_RGB_LEDS]);
