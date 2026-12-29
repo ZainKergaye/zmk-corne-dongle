@@ -41,7 +41,7 @@
         zmk = zmk-nix.legacyPackages.${system};
         board = "nice_nano//zmk";
         # Hash of everything west.yml fetches. Update it whenever a pin changes.
-        zephyrDepsHash = "sha256-1v01gCjNnNAsIAF0q2XxPRnwLjYgDwBwJ2eUTAuWCME=";
+        zephyrDepsHash = "sha256-/lwkexIsKdP+Jg2UgUWMSvknpAzB6sC+Hi+BQBLZwRM=";
         westDeps = (zmk.buildKeyboard {
           name = "firmware-deps";
           src = sourceFiles;
@@ -66,7 +66,7 @@
           name = "firmware-dongle";
           src = sourceFiles;
           inherit board zephyrDepsHash;
-          shield = "eyeslash_corne_central_dongle dongle_display";
+          shield = "eyeslash_corne_central_dongle dongle_display raw_hid_adapter";
           # Adds the studio-rpc-usb-uart snippet and the protobuf tooling.
           enableZmkStudio = true;
           extraCmakeFlags = [
