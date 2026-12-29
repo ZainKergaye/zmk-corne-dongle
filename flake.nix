@@ -41,7 +41,7 @@
         zmk = zmk-nix.legacyPackages.${system};
         board = "nice_nano//zmk";
         # Hash of everything west.yml fetches. Update it whenever a pin changes.
-        zephyrDepsHash = "sha256-s2CWdWdLZ9paqqcDPVXYslmNNzCmr+5/vljTcBljSug=";
+        zephyrDepsHash = "sha256-1v01gCjNnNAsIAF0q2XxPRnwLjYgDwBwJ2eUTAuWCME=";
         westDeps = (zmk.buildKeyboard {
           name = "firmware-deps";
           src = sourceFiles;

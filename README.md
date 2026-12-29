@@ -40,7 +40,10 @@ edit the keymap without reflashing. It can also create:
 - **Tap dances**: one key does different things on one, two, or three taps. Bind
   a key to the runtime tap dance behavior with its ID.
 
-These are stored on the dongle. Debounce is fixed at build time (8 ms, in
+It also shows the encoder in the keymap view, the keys you press as you press
+them, build and uptime details, and a log of dongle crashes.
+
+Your edits are stored on the dongle. Debounce is fixed at build time (8 ms, in
 `config/eyeslash_corne.conf`).
 
 ## iPad battery reporting

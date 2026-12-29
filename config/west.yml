@@ -67,6 +67,21 @@ manifest:
     - name: zmk-feature-runtime-tapdance
       remote: cormoran
       revision: e1f0fa2c8b0d72434e2277e07e7dddb4ce071ce8  # main
+    - name: zmk-feature-device-info
+      remote: cormoran
+      revision: 8cedd2dd9f04e19ea5a17b94914dd47a09d8db11  # main
+    - name: zmk-feature-fast-keymap
+      remote: cormoran
+      revision: 21d9af3c2ad694f823ad007b361b091c1e366eee  # main
+    - name: zmk-feature-input-stream
+      remote: cormoran
+      revision: aeb015908a42a7615ccdccc7feb3a10d23132a71  # main
+    - name: zmk-feature-module-physical-layout
+      remote: cormoran
+      revision: 4f18de45dc27820725d267916b4cdacc0e0b6cf9  # main
+    - name: zmk-feature-watchdog
+      remote: cormoran
+      revision: ac442b55797c05234e0dd12f7a5718959aa35840  # main
 
     # ---- Display ----
     # 4.1 / LVGL 9 port of the dongle status screen (central-side OLED).
